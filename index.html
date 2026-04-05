@@ -82,6 +82,69 @@ body {
   color: var(--navy);
 }
 
+/* ── FULLSCREEN ── */
+.fullscreen-btn {
+  border-color: var(--grey) !important;
+  color: var(--grey) !important;
+}
+.fullscreen-btn:hover {
+  border-color: var(--white) !important;
+  color: var(--white) !important;
+  background: rgba(255,255,255,0.1) !important;
+}
+.fullscreen-btn.active {
+  background: var(--white) !important;
+  color: var(--navy) !important;
+  border-color: var(--white) !important;
+}
+
+:fullscreen .header {
+  padding: 12px 28px;
+}
+
+:fullscreen .app-layout {
+  height: calc(100vh - 60px);
+}
+
+:fullscreen .scoreboard {
+  width: 300px;
+  min-width: 300px;
+}
+
+:fullscreen .player-name {
+  font-size: 1.3rem;
+}
+
+:fullscreen .player-score {
+  font-size: 1.8rem;
+}
+
+:fullscreen .card-grid {
+  max-width: 100%;
+}
+
+:fullscreen .game-card {
+  height: 280px;
+}
+
+:fullscreen .hint-text {
+  font-size: 1.05rem;
+}
+
+:fullscreen .egg-label {
+  font-size: 0.95rem;
+}
+
+:fullscreen .points-badge {
+  font-size: 0.95rem;
+  padding: 4px 12px;
+}
+
+:fullscreen .save-float {
+  bottom: 24px;
+  left: 24px;
+}
+
 /* ── LAYOUT ── */
 .app-layout {
   display: flex;
@@ -842,6 +905,7 @@ body {
   <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('game')">🎮 Game</button>
     <button class="tab-btn" onclick="switchTab('edit')">✏️ Edit Cards</button>
+    <button class="tab-btn fullscreen-btn" onclick="toggleFullscreen()" id="fullscreenBtn">⛶ Fullscreen</button>
   </div>
 </div>
 
@@ -942,17 +1006,21 @@ function getDefaultState() {
 
 function generateDefaultCards() {
   const hints = [
-    // Gold (3)
+    // Gold (5)
     { color:'gold',  hint:'Near the big tree in the backyard' },
     { color:'gold',  hint:'Check under the slide at the playground' },
     { color:'gold',  hint:'Look inside the hollow log near the oak tree' },
-    // Pink (5)
+    { color:'gold',  hint:'Hidden behind the garden fountain' },
+    { color:'gold',  hint:'Tucked inside the birdhouse on the fence post' },
+    // Pink (7)
     { color:'pink',  hint:'Look by the front porch steps' },
     { color:'pink',  hint:'Hidden near the garden hose on the side of the house' },
     { color:'pink',  hint:'Behind the large flower pot by the front door' },
     { color:'pink',  hint:'Check behind the garden shed door' },
     { color:'pink',  hint:'Tucked under the welcome mat by the side entrance' },
-    // Blue (7)
+    { color:'pink',  hint:'Near the swing set by the sandbox' },
+    { color:'pink',  hint:'On the ledge above the back porch' },
+    // Blue (8)
     { color:'blue',  hint:'By the fence gate near the sidewalk' },
     { color:'blue',  hint:'Under the trampoline in the backyard' },
     { color:'blue',  hint:'Near the BBQ grill on the patio' },
@@ -960,7 +1028,8 @@ function generateDefaultCards() {
     { color:'blue',  hint:'Sitting on the windowsill of the kitchen' },
     { color:'blue',  hint:'Hidden between the recycling bins' },
     { color:'blue',  hint:'Near the water spigot on the side of the house' },
-    // Green (15)
+    { color:'blue',  hint:'Behind the outdoor storage bench' },
+    // Green (10)
     { color:'green', hint:'In the bushes by the driveway' },
     { color:'green', hint:'Near the garage door on the left side' },
     { color:'green', hint:'Under the patio chair by the table' },
@@ -970,11 +1039,6 @@ function generateDefaultCards() {
     { color:'green', hint:'Near the back door mat under the awning' },
     { color:'green', hint:'Under the bench by the garden path' },
     { color:'green', hint:'Behind the large rock in the flower bed' },
-    { color:'green', hint:'Next to the compost bin in the corner' },
-    { color:'green', hint:'Near the hose reel on the patio wall' },
-    { color:'green', hint:'Tucked behind the outdoor cushions on the deck' },
-    { color:'green', hint:'Check by the stepping stones near the pond' },
-    { color:'green', hint:'Under the wheelbarrow in the side yard' },
     { color:'green', hint:'Near the rain barrel by the downspout' },
   ];
   return hints.map((h, i) => ({
@@ -1032,6 +1096,28 @@ function switchTab(tab) {
   if (tab === 'edit') renderEditCards();
   if (tab === 'game') renderGameBoard();
 }
+
+// ═══════════════════════════════════════
+// FULLSCREEN
+// ═══════════════════════════════════════
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const btn = document.getElementById('fullscreenBtn');
+  if (document.fullscreenElement) {
+    btn.textContent = '✕ Exit Fullscreen';
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '⛶ Fullscreen';
+    btn.classList.remove('active');
+  }
+});
 
 // ═══════════════════════════════════════
 // RENDER SCOREBOARD
