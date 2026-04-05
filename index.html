@@ -112,6 +112,36 @@ body {
   border-bottom: 2px solid rgba(105,190,40,0.3);
 }
 
+.progress-section {
+  margin-bottom: 4px;
+}
+
+.progress-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--grey);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 3px;
+  transition: width 0.4s ease, background 0.4s ease;
+}
+
+.progress-fill.all-found {
+  background: var(--gold-egg);
+}
+
 .player-card {
   background: rgba(255,255,255,0.06);
   border: 2px solid rgba(105,190,40,0.2);
@@ -150,6 +180,26 @@ body {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.score-pop {
+  position: absolute;
+  top: 8px;
+  right: 40px;
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 1.1rem;
+  color: var(--green);
+  pointer-events: none;
+  animation: pop-up 1s ease-out forwards;
+  z-index: 10;
+}
+
+.score-pop.gold-pop { color: var(--gold-egg); }
+
+@keyframes pop-up {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  60% { opacity: 1; transform: translateY(-20px) scale(1.3); }
+  100% { opacity: 0; transform: translateY(-35px) scale(1); }
 }
 
 .egg-count {
@@ -688,6 +738,78 @@ body {
   color: var(--green);
 }
 
+/* ── VICTORY MODAL ── */
+.victory-modal {
+  border-color: var(--gold-egg);
+  animation: modal-pop 0.4s ease-out;
+}
+
+@keyframes modal-pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.victory-emoji {
+  font-size: 3rem;
+  margin-bottom: 8px;
+}
+
+.victory-modal h3 {
+  color: var(--gold-egg);
+  font-size: 1.4rem;
+}
+
+.winner-name {
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 1.8rem;
+  color: var(--gold-egg);
+  text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  margin-bottom: 16px;
+}
+
+.final-rankings {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--white);
+}
+
+.rank-row:first-child {
+  background: rgba(255,215,0,0.15);
+  color: var(--gold-egg);
+}
+
+.rank-row .rank-score {
+  font-family: 'Dela Gothic One', cursive;
+}
+
+/* ── ADD PLAYER MODAL ── */
+.add-player-input {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.add-player-input:focus {
+  border-color: var(--green);
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 900px) {
   .app-layout { flex-direction: column; }
@@ -754,6 +876,34 @@ body {
     <div class="modal-btns">
       <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
       <button class="modal-btn confirm" onclick="resetGame()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY MODAL -->
+<div class="modal-overlay" id="victoryModal">
+  <div class="modal victory-modal">
+    <div class="victory-emoji">🏆</div>
+    <h3>All Eggs Found!</h3>
+    <div class="winner-name" id="winnerName"></div>
+    <div class="final-rankings" id="finalRankings"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeVictoryModal()">Close</button>
+      <button class="modal-btn confirm" onclick="closeVictoryModal(); resetGame();">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PLAYER MODAL -->
+<div class="modal-overlay" id="addPlayerModal">
+  <div class="modal">
+    <h3>Add Player</h3>
+    <p>Enter the player's name</p>
+    <input class="add-player-input" id="addPlayerInput" type="text" placeholder="Player name..."
+      onkeydown="if(event.key==='Enter') confirmAddPlayer(); if(event.key==='Escape') closeAddPlayerModal();" />
+    <div class="modal-btns" style="margin-top:16px;">
+      <button class="modal-btn cancel" onclick="closeAddPlayerModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="confirmAddPlayer()">Add</button>
     </div>
   </div>
 </div>
@@ -867,7 +1017,18 @@ function renderScoreboard() {
   const sb = document.getElementById('scoreboard');
   const maxScore = Math.max(...state.players.map(p => getPlayerTotal(p)), 0);
 
+  const totalCards = state.cards.length;
+  const foundCards = state.cards.filter(c => c.found).length;
+  const pct = totalCards ? (foundCards / totalCards * 100) : 0;
+
   let html = '<div class="scoreboard-title">Scoreboard</div>';
+  html += `
+    <div class="progress-section">
+      <div class="progress-text">${foundCards} of ${totalCards} eggs found</div>
+      <div class="progress-bar">
+        <div class="progress-fill ${pct === 100 ? 'all-found' : ''}" style="width:${pct}%"></div>
+      </div>
+    </div>`;
 
   state.players.forEach((p, idx) => {
     const total = getPlayerTotal(p);
@@ -919,18 +1080,7 @@ function finishEditPlayer(pid, input) {
   saveGame();
 }
 
-function addPlayer() {
-  const name = prompt('Enter player name:');
-  if (!name || !name.trim()) return;
-  state.players.push({
-    id: uid(),
-    name: name.trim(),
-    scores: { gold:0, pink:0, blue:0, green:0 },
-  });
-  renderScoreboard();
-  renderGameBoard();
-  saveGame();
-}
+
 
 // ═══════════════════════════════════════
 // RENDER GAME BOARD
@@ -1013,6 +1163,17 @@ function claimEgg(cid, pid) {
   renderScoreboard();
   saveGame();
 
+  // score pop animation
+  const points = EGG_TYPES[card.color].points;
+  const playerCard = document.querySelector(`.player-card[data-pid="${pid}"]`);
+  if (playerCard) {
+    const pop = document.createElement('div');
+    pop.className = 'score-pop' + (card.color === 'gold' ? ' gold-pop' : '');
+    pop.textContent = `+${points}`;
+    playerCard.appendChild(pop);
+    pop.addEventListener('animationend', () => pop.remove());
+  }
+
   // check if gold -> confetti
   if (card.color === 'gold') {
     spawnConfetti();
@@ -1023,7 +1184,7 @@ function claimEgg(cid, pid) {
   if (remaining === 0) {
     setTimeout(() => {
       spawnConfetti();
-      setTimeout(() => alert('🎉 All eggs found! Check the scoreboard for the winner!'), 500);
+      setTimeout(() => showVictoryModal(), 500);
     }, 800);
   }
 }
@@ -1124,6 +1285,62 @@ function resetGame() {
   renderScoreboard();
   renderGameBoard();
   saveGame();
+}
+
+// ═══════════════════════════════════════
+// VICTORY MODAL
+// ═══════════════════════════════════════
+function showVictoryModal() {
+  const sorted = [...state.players].sort((a, b) => getPlayerTotal(b) - getPlayerTotal(a));
+  const winner = sorted[0];
+
+  document.getElementById('winnerName').textContent = winner ? winner.name + ' wins!' : '';
+
+  let rankHtml = '';
+  sorted.forEach((p, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+    rankHtml += `<div class="rank-row">
+      <span>${medal} ${esc(p.name)}</span>
+      <span class="rank-score">${getPlayerTotal(p)} pts</span>
+    </div>`;
+  });
+  document.getElementById('finalRankings').innerHTML = rankHtml;
+
+  document.getElementById('victoryModal').classList.add('active');
+  spawnConfetti();
+}
+
+function closeVictoryModal() {
+  document.getElementById('victoryModal').classList.remove('active');
+}
+
+// ═══════════════════════════════════════
+// ADD PLAYER MODAL
+// ═══════════════════════════════════════
+function addPlayer() {
+  const input = document.getElementById('addPlayerInput');
+  input.value = '';
+  document.getElementById('addPlayerModal').classList.add('active');
+  setTimeout(() => input.focus(), 100);
+}
+
+function confirmAddPlayer() {
+  const input = document.getElementById('addPlayerInput');
+  const name = input.value.trim();
+  if (!name) return;
+  state.players.push({
+    id: uid(),
+    name: name,
+    scores: { gold:0, pink:0, blue:0, green:0 },
+  });
+  closeAddPlayerModal();
+  renderScoreboard();
+  renderGameBoard();
+  saveGame();
+}
+
+function closeAddPlayerModal() {
+  document.getElementById('addPlayerModal').classList.remove('active');
 }
 
 // ═══════════════════════════════════════
