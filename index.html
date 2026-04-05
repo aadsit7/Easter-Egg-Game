@@ -296,16 +296,16 @@ body {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 18px;
-  max-width: 1200px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
 /* ── GAME CARD ── */
 .game-card {
   perspective: 800px;
-  height: 200px;
+  height: 250px;
   cursor: pointer;
   transition: transform 0.15s;
 }
@@ -409,8 +409,8 @@ body {
   background: var(--navy);
   border: 3px solid var(--green);
   transform: rotateY(180deg);
-  padding: 16px;
-  gap: 10px;
+  padding: 14px;
+  gap: 8px;
 }
 
 .hint-label {
@@ -422,13 +422,12 @@ body {
 }
 
 .hint-text {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   text-align: center;
   color: var(--white);
   line-height: 1.4;
-  max-height: 60px;
-  overflow-y: auto;
+  flex: 1;
 }
 
 .who-found {
@@ -826,6 +825,12 @@ body {
   .scoreboard-title { display: none; }
   .player-card { flex: 1; min-width: 140px; }
   .game-area, .edit-area { height: auto; }
+  .card-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .game-card { height: 220px; }
 }
 </style>
 </head>
@@ -937,22 +942,40 @@ function getDefaultState() {
 
 function generateDefaultCards() {
   const hints = [
+    // Gold (3)
     { color:'gold',  hint:'Near the big tree in the backyard' },
-    { color:'gold',  hint:'Check under the slide' },
+    { color:'gold',  hint:'Check under the slide at the playground' },
+    { color:'gold',  hint:'Look inside the hollow log near the oak tree' },
+    // Pink (5)
     { color:'pink',  hint:'Look by the front porch steps' },
-    { color:'pink',  hint:'Hidden near the garden hose' },
-    { color:'pink',  hint:'Behind the flower pot' },
-    { color:'blue',  hint:'By the fence gate' },
-    { color:'blue',  hint:'Under the trampoline' },
-    { color:'blue',  hint:'Near the BBQ grill' },
-    { color:'blue',  hint:'Check the mailbox area' },
+    { color:'pink',  hint:'Hidden near the garden hose on the side of the house' },
+    { color:'pink',  hint:'Behind the large flower pot by the front door' },
+    { color:'pink',  hint:'Check behind the garden shed door' },
+    { color:'pink',  hint:'Tucked under the welcome mat by the side entrance' },
+    // Blue (7)
+    { color:'blue',  hint:'By the fence gate near the sidewalk' },
+    { color:'blue',  hint:'Under the trampoline in the backyard' },
+    { color:'blue',  hint:'Near the BBQ grill on the patio' },
+    { color:'blue',  hint:'Check the mailbox area by the street' },
+    { color:'blue',  hint:'Sitting on the windowsill of the kitchen' },
+    { color:'blue',  hint:'Hidden between the recycling bins' },
+    { color:'blue',  hint:'Near the water spigot on the side of the house' },
+    // Green (15)
     { color:'green', hint:'In the bushes by the driveway' },
-    { color:'green', hint:'Near the garage door' },
-    { color:'green', hint:'Under the patio chair' },
-    { color:'green', hint:'By the birdbath' },
-    { color:'green', hint:'Next to the trash cans' },
-    { color:'green', hint:'Check the planter box' },
-    { color:'green', hint:'Near the back door mat' },
+    { color:'green', hint:'Near the garage door on the left side' },
+    { color:'green', hint:'Under the patio chair by the table' },
+    { color:'green', hint:'By the birdbath in the garden' },
+    { color:'green', hint:'Next to the trash cans by the curb' },
+    { color:'green', hint:'Check the planter box on the porch railing' },
+    { color:'green', hint:'Near the back door mat under the awning' },
+    { color:'green', hint:'Under the bench by the garden path' },
+    { color:'green', hint:'Behind the large rock in the flower bed' },
+    { color:'green', hint:'Next to the compost bin in the corner' },
+    { color:'green', hint:'Near the hose reel on the patio wall' },
+    { color:'green', hint:'Tucked behind the outdoor cushions on the deck' },
+    { color:'green', hint:'Check by the stepping stones near the pond' },
+    { color:'green', hint:'Under the wheelbarrow in the side yard' },
+    { color:'green', hint:'Near the rain barrel by the downspout' },
   ];
   return hints.map((h, i) => ({
     id: uid(),
@@ -1030,7 +1053,8 @@ function renderScoreboard() {
       </div>
     </div>`;
 
-  state.players.forEach((p, idx) => {
+  const sortedPlayers = [...state.players].sort((a, b) => getPlayerTotal(b) - getPlayerTotal(a));
+  sortedPlayers.forEach((p, idx) => {
     const total = getPlayerTotal(p);
     const isLeading = total > 0 && total === maxScore;
     html += `
@@ -1151,9 +1175,19 @@ function claimEgg(cid, pid) {
   const player = state.players.find(p => p.id === pid);
   if (!card || !player || card.found) return;
 
+  // capture leader state before score update
+  const maxBefore = Math.max(...state.players.map(p => getPlayerTotal(p)), 0);
+  const wasLeading = getPlayerTotal(player) > 0 && getPlayerTotal(player) === maxBefore;
+
   card.found = true;
   card.foundBy = pid;
   player.scores[card.color]++;
+
+  // detect lead change
+  const maxAfter = Math.max(...state.players.map(p => getPlayerTotal(p)), 0);
+  const isNowLeading = getPlayerTotal(player) === maxAfter;
+  const leadersAfter = state.players.filter(p => getPlayerTotal(p) === maxAfter).length;
+  const tookTheLead = !wasLeading && isNowLeading && leadersAfter === 1;
 
   const el = document.getElementById('card-' + cid);
   if (el) {
@@ -1174,8 +1208,8 @@ function claimEgg(cid, pid) {
     pop.addEventListener('animationend', () => pop.remove());
   }
 
-  // check if gold -> confetti
-  if (card.color === 'gold') {
+  // confetti on gold egg or taking the lead
+  if (card.color === 'gold' || tookTheLead) {
     spawnConfetti();
   }
 
