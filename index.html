@@ -1,1 +1,1165 @@
-ttt
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Easter Egg Hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #002244;
+  --green: #69BE28;
+  --grey: #A5ACAF;
+  --white: #FFFFFF;
+  --gold-egg: #FFD700;
+  --pink-egg: #FF69B4;
+  --green-egg: #69BE28;
+  --blue-egg: #4FC3F7;
+  --card-bg: #FFFFFF;
+  --card-radius: 16px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  background: linear-gradient(135deg, #001a33 0%, var(--navy) 50%, #001a33 100%);
+  border-bottom: 4px solid var(--green);
+  position: relative;
+  z-index: 100;
+}
+
+.header h1 {
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 2rem;
+  color: var(--white);
+  text-shadow: 0 0 20px rgba(105,190,40,0.4);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header h1 .egg-icon {
+  font-size: 1.6rem;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.tab-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 10px 24px;
+  border: 2px solid var(--green);
+  background: transparent;
+  color: var(--green);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tab-btn:hover { background: rgba(105,190,40,0.15); }
+.tab-btn.active {
+  background: var(--green);
+  color: var(--navy);
+}
+
+/* ── LAYOUT ── */
+.app-layout {
+  display: flex;
+  height: calc(100vh - 72px);
+}
+
+/* ── SCOREBOARD ── */
+.scoreboard {
+  width: 280px;
+  min-width: 280px;
+  background: linear-gradient(180deg, #001a33 0%, #00152a 100%);
+  border-right: 3px solid var(--green);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.scoreboard-title {
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 1.1rem;
+  color: var(--green);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(105,190,40,0.3);
+}
+
+.player-card {
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(105,190,40,0.2);
+  border-radius: 12px;
+  padding: 14px;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.player-card.leading {
+  border-color: var(--gold-egg);
+  background: rgba(255,215,0,0.08);
+  box-shadow: 0 0 15px rgba(255,215,0,0.15);
+}
+
+.player-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.player-name {
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--white);
+}
+
+.player-score {
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 1.5rem;
+  color: var(--green);
+}
+
+.player-eggs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.egg-count {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+}
+
+.egg-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  display: inline-block;
+}
+
+.egg-dot.gold { background: var(--gold-egg); }
+.egg-dot.pink { background: var(--pink-egg); }
+.egg-dot.blue { background: var(--blue-egg); }
+.egg-dot.green { background: var(--green-egg); }
+
+.player-edit-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 4px;
+  transition: color 0.2s;
+}
+.player-edit-btn:hover { color: var(--white); }
+
+.player-name-input {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1.15rem;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid var(--green);
+  border-radius: 6px;
+  color: var(--white);
+  padding: 4px 8px;
+  width: 140px;
+  outline: none;
+}
+
+.add-player-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  border: 2px dashed rgba(105,190,40,0.3);
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(105,190,40,0.6);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.add-player-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(105,190,40,0.08);
+}
+
+.remove-player-btn {
+  background: none;
+  border: none;
+  color: rgba(255,100,100,0.4);
+  cursor: pointer;
+  font-size: 0.8rem;
+  margin-left: 6px;
+  transition: color 0.2s;
+}
+.remove-player-btn:hover { color: #ff5555; }
+
+/* ── GAME BOARD ── */
+.game-area {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(105,190,40,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 50%, rgba(79,195,247,0.04) 0%, transparent 50%),
+    var(--navy);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── GAME CARD ── */
+.game-card {
+  perspective: 800px;
+  height: 200px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.game-card:hover { transform: scale(1.03); }
+
+.game-card.found {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.6s ease-out;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+
+.game-card.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card-front {
+  background: var(--card-bg);
+  border: 3px solid rgba(0,34,68,0.1);
+}
+
+.card-front .egg-emoji {
+  font-size: 3.2rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+  animation: egg-bob 2s ease-in-out infinite;
+}
+
+@keyframes egg-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.card-front .egg-label {
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.card-front .points-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 0.85rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  color: var(--white);
+}
+
+.card-front.gold-card { border-color: var(--gold-egg); }
+.card-front.gold-card .egg-label { color: #b8960f; }
+.card-front.gold-card .points-badge { background: var(--gold-egg); color: #333; }
+
+.card-front.pink-card { border-color: var(--pink-egg); }
+.card-front.pink-card .egg-label { color: var(--pink-egg); }
+.card-front.pink-card .points-badge { background: var(--pink-egg); }
+
+.card-front.blue-card { border-color: var(--blue-egg); }
+.card-front.blue-card .egg-label { color: var(--blue-egg); }
+.card-front.blue-card .points-badge { background: var(--blue-egg); color: #333; }
+
+.card-front.green-card { border-color: var(--green-egg); }
+.card-front.green-card .egg-label { color: #4a9e15; }
+.card-front.green-card .points-badge { background: var(--green-egg); color: #333; }
+
+/* card number */
+.card-number {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-weight: 900;
+  font-size: 0.75rem;
+  color: rgba(0,0,0,0.15);
+}
+
+/* ── CARD BACK ── */
+.card-back {
+  background: var(--navy);
+  border: 3px solid var(--green);
+  transform: rotateY(180deg);
+  padding: 16px;
+  gap: 10px;
+}
+
+.hint-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--green);
+  font-weight: 800;
+}
+
+.hint-text {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--white);
+  line-height: 1.4;
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.who-found {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--grey);
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.player-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.player-pick-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  border: 2px solid var(--green);
+  background: transparent;
+  color: var(--green);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.player-pick-btn:hover {
+  background: var(--green);
+  color: var(--navy);
+}
+
+.close-card-btn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.4);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+.close-card-btn:hover { color: var(--white); }
+
+/* ── EDIT TAB ── */
+.edit-area {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--navy);
+  display: none;
+}
+
+.edit-area.active { display: block; }
+.game-area.hidden { display: none; }
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.edit-card {
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(105,190,40,0.2);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.edit-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.edit-card-title {
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-color-select {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.edit-color-select option { background: var(--navy); color: var(--white); }
+
+.edit-hint-textarea {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: var(--white);
+  resize: vertical;
+  min-height: 60px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.edit-hint-textarea:focus { border-color: var(--green); }
+
+.edit-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.edit-delete-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 6px 14px;
+  border: 2px solid rgba(255,100,100,0.3);
+  background: transparent;
+  color: rgba(255,100,100,0.6);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.edit-delete-btn:hover {
+  border-color: #ff5555;
+  color: #ff5555;
+  background: rgba(255,85,85,0.1);
+}
+
+.add-card-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  border: 2px dashed rgba(105,190,40,0.3);
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(105,190,40,0.6);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 120px;
+}
+.add-card-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(105,190,40,0.05);
+}
+
+/* ── SAVE BUTTON ── */
+.save-float {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 12px 20px;
+  background: var(--green);
+  color: var(--navy);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(105,190,40,0.4);
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(105,190,40,0.5);
+}
+
+.save-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--green);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.save-status.show { opacity: 1; }
+
+.reset-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 10px 16px;
+  background: rgba(255,100,100,0.15);
+  color: rgba(255,100,100,0.7);
+  border: 2px solid rgba(255,100,100,0.3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.reset-btn:hover {
+  background: rgba(255,100,100,0.25);
+  color: #ff5555;
+  border-color: #ff5555;
+}
+
+/* ── CONFETTI ── */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+
+.modal {
+  background: var(--navy);
+  border: 3px solid var(--green);
+  border-radius: 16px;
+  padding: 28px;
+  min-width: 320px;
+  text-align: center;
+}
+
+.modal h3 {
+  font-family: 'Dela Gothic One', cursive;
+  font-size: 1.2rem;
+  color: var(--green);
+  margin-bottom: 16px;
+}
+
+.modal p {
+  color: var(--grey);
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.modal-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border: 2px solid var(--green);
+  transition: all 0.2s;
+}
+
+.modal-btn.confirm {
+  background: var(--green);
+  color: var(--navy);
+}
+.modal-btn.cancel {
+  background: transparent;
+  color: var(--green);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .app-layout { flex-direction: column; }
+  .scoreboard {
+    width: 100%;
+    min-width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 3px solid var(--green);
+    padding: 12px;
+    gap: 8px;
+  }
+  .scoreboard-title { display: none; }
+  .player-card { flex: 1; min-width: 140px; }
+  .game-area, .edit-area { height: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1><span class="egg-icon">🥚</span> Egg Hunt</h1>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('game')">🎮 Game</button>
+    <button class="tab-btn" onclick="switchTab('edit')">✏️ Edit Cards</button>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="app-layout">
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard" id="scoreboard">
+    <div class="scoreboard-title">Scoreboard</div>
+    <!-- players rendered by JS -->
+  </div>
+
+  <!-- GAME BOARD -->
+  <div class="game-area" id="gameArea">
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+
+  <!-- EDIT AREA -->
+  <div class="edit-area" id="editArea">
+    <div class="edit-grid" id="editGrid"></div>
+  </div>
+
+</div>
+
+<!-- SAVE BUTTON -->
+<div class="save-float">
+  <button class="save-btn" onclick="saveGame()">💾 Save</button>
+  <span class="save-status" id="saveStatus">Saved!</span>
+  <button class="reset-btn" onclick="confirmReset()">Reset Game</button>
+</div>
+
+<!-- RESET MODAL -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <h3>Reset Game?</h3>
+    <p>This will clear all scores and un-find all eggs. Card hints will be kept.</p>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="resetGame()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const STORAGE_KEY = 'eggHuntGame_v1';
+
+const EGG_TYPES = {
+  gold:  { emoji: '🥚', label: 'Gold',  points: 5, color: '#FFD700', css: 'gold' },
+  pink:  { emoji: '🥚', label: 'Pink',  points: 3, color: '#FF69B4', css: 'pink' },
+  blue:  { emoji: '🥚', label: 'Blue',  points: 2, color: '#4FC3F7', css: 'blue' },
+  green: { emoji: '🥚', label: 'Green', points: 1, color: '#69BE28', css: 'green' },
+};
+
+function getDefaultState() {
+  return {
+    players: [
+      { id: uid(), name: 'Sawyer', scores: { gold:0, pink:0, blue:0, green:0 } },
+      { id: uid(), name: 'Liam',   scores: { gold:0, pink:0, blue:0, green:0 } },
+      { id: uid(), name: 'Levi',   scores: { gold:0, pink:0, blue:0, green:0 } },
+    ],
+    cards: generateDefaultCards(),
+  };
+}
+
+function generateDefaultCards() {
+  const hints = [
+    { color:'gold',  hint:'Near the big tree in the backyard' },
+    { color:'gold',  hint:'Check under the slide' },
+    { color:'pink',  hint:'Look by the front porch steps' },
+    { color:'pink',  hint:'Hidden near the garden hose' },
+    { color:'pink',  hint:'Behind the flower pot' },
+    { color:'blue',  hint:'By the fence gate' },
+    { color:'blue',  hint:'Under the trampoline' },
+    { color:'blue',  hint:'Near the BBQ grill' },
+    { color:'blue',  hint:'Check the mailbox area' },
+    { color:'green', hint:'In the bushes by the driveway' },
+    { color:'green', hint:'Near the garage door' },
+    { color:'green', hint:'Under the patio chair' },
+    { color:'green', hint:'By the birdbath' },
+    { color:'green', hint:'Next to the trash cans' },
+    { color:'green', hint:'Check the planter box' },
+    { color:'green', hint:'Near the back door mat' },
+  ];
+  return hints.map((h, i) => ({
+    id: uid(),
+    color: h.color,
+    hint: h.hint,
+    found: false,
+    foundBy: null,
+    order: i,
+  }));
+}
+
+let state = loadGame() || getDefaultState();
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function uid() { return Math.random().toString(36).substr(2, 9); }
+
+function saveGame() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const el = document.getElementById('saveStatus');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+
+function getPlayerTotal(player) {
+  let total = 0;
+  for (const c in player.scores) {
+    total += player.scores[c] * EGG_TYPES[c].points;
+  }
+  return total;
+}
+
+// ═══════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════
+let currentTab = 'game';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'game') || (i === 1 && tab === 'edit'));
+  });
+  document.getElementById('gameArea').classList.toggle('hidden', tab !== 'game');
+  document.getElementById('editArea').classList.toggle('active', tab === 'edit');
+  if (tab === 'edit') renderEditCards();
+  if (tab === 'game') renderGameBoard();
+}
+
+// ═══════════════════════════════════════
+// RENDER SCOREBOARD
+// ═══════════════════════════════════════
+function renderScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  const maxScore = Math.max(...state.players.map(p => getPlayerTotal(p)), 0);
+
+  let html = '<div class="scoreboard-title">Scoreboard</div>';
+
+  state.players.forEach((p, idx) => {
+    const total = getPlayerTotal(p);
+    const isLeading = total > 0 && total === maxScore;
+    html += `
+      <div class="player-card ${isLeading ? 'leading' : ''}" data-pid="${p.id}">
+        <button class="player-edit-btn" onclick="startEditPlayer('${p.id}')">✎</button>
+        <div class="player-name-row">
+          <span class="player-name" id="pname-${p.id}">${esc(p.name)}</span>
+          <span class="player-score">${total}</span>
+        </div>
+        <div class="player-eggs">
+          <span class="egg-count"><span class="egg-dot gold"></span>${p.scores.gold}</span>
+          <span class="egg-count"><span class="egg-dot pink"></span>${p.scores.pink}</span>
+          <span class="egg-count"><span class="egg-dot blue"></span>${p.scores.blue}</span>
+          <span class="egg-count"><span class="egg-dot green"></span>${p.scores.green}</span>
+        </div>
+      </div>`;
+  });
+
+  html += `<button class="add-player-btn" onclick="addPlayer()">＋ Add Player</button>`;
+  sb.innerHTML = html;
+}
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function startEditPlayer(pid) {
+  const p = state.players.find(x => x.id === pid);
+  if (!p) return;
+  const nameEl = document.getElementById('pname-' + pid);
+  const current = p.name;
+  nameEl.innerHTML = `<input class="player-name-input" value="${esc(current)}" 
+    onblur="finishEditPlayer('${pid}', this)" 
+    onkeydown="if(event.key==='Enter') this.blur()" autofocus>`;
+  nameEl.querySelector('input').focus();
+}
+
+function finishEditPlayer(pid, input) {
+  const p = state.players.find(x => x.id === pid);
+  if (!p) return;
+  const val = input.value.trim();
+  if (val) p.name = val;
+  renderScoreboard();
+  renderGameBoard();
+  saveGame();
+}
+
+function addPlayer() {
+  const name = prompt('Enter player name:');
+  if (!name || !name.trim()) return;
+  state.players.push({
+    id: uid(),
+    name: name.trim(),
+    scores: { gold:0, pink:0, blue:0, green:0 },
+  });
+  renderScoreboard();
+  renderGameBoard();
+  saveGame();
+}
+
+// ═══════════════════════════════════════
+// RENDER GAME BOARD
+// ═══════════════════════════════════════
+function renderGameBoard() {
+  const grid = document.getElementById('cardGrid');
+  let html = '';
+
+  state.cards.forEach((card, i) => {
+    const type = EGG_TYPES[card.color];
+    const flippedClass = card._flipped ? 'flipped' : '';
+    const foundClass = card.found ? 'found' : '';
+
+    html += `
+      <div class="game-card ${flippedClass} ${foundClass}" id="card-${card.id}" onclick="flipCard('${card.id}')">
+        <div class="card-inner">
+          <div class="card-front ${card.color}-card">
+            <span class="card-number">#${i + 1}</span>
+            <span class="points-badge">${type.points}pt</span>
+            <span class="egg-emoji" style="filter: drop-shadow(0 0 8px ${type.color}80);">
+              <svg width="52" height="64" viewBox="0 0 52 64" fill="none">
+                <ellipse cx="26" cy="36" rx="22" ry="26" fill="${type.color}"/>
+                <ellipse cx="26" cy="30" rx="22" ry="26" fill="${type.color}"/>
+                <ellipse cx="26" cy="30" rx="18" ry="22" fill="${type.color}" opacity="0.6"/>
+                <ellipse cx="20" cy="22" rx="6" ry="8" fill="white" opacity="0.25" transform="rotate(-15 20 22)"/>
+              </svg>
+            </span>
+            <span class="egg-label">${type.label} Egg</span>
+          </div>
+          <div class="card-back">
+            <button class="close-card-btn" onclick="event.stopPropagation(); unflipCard('${card.id}')">✕</button>
+            <span class="hint-label">🔍 Hint</span>
+            <div class="hint-text">${esc(card.hint || 'No hint set')}</div>
+            <span class="who-found">Who found it?</span>
+            <div class="player-select-row">
+              ${state.players.map(p => `
+                <button class="player-pick-btn" onclick="event.stopPropagation(); claimEgg('${card.id}','${p.id}')">${esc(p.name)}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+function flipCard(cid) {
+  const card = state.cards.find(c => c.id === cid);
+  if (!card || card.found) return;
+  // toggle flip
+  if (card._flipped) return; // already flipped, ignore click on front
+  card._flipped = true;
+  const el = document.getElementById('card-' + cid);
+  if (el) el.classList.add('flipped');
+}
+
+function unflipCard(cid) {
+  const card = state.cards.find(c => c.id === cid);
+  if (!card) return;
+  card._flipped = false;
+  const el = document.getElementById('card-' + cid);
+  if (el) el.classList.remove('flipped');
+}
+
+function claimEgg(cid, pid) {
+  const card = state.cards.find(c => c.id === cid);
+  const player = state.players.find(p => p.id === pid);
+  if (!card || !player || card.found) return;
+
+  card.found = true;
+  card.foundBy = pid;
+  player.scores[card.color]++;
+
+  const el = document.getElementById('card-' + cid);
+  if (el) {
+    el.classList.add('found');
+  }
+
+  renderScoreboard();
+  saveGame();
+
+  // check if gold -> confetti
+  if (card.color === 'gold') {
+    spawnConfetti();
+  }
+
+  // check if all found
+  const remaining = state.cards.filter(c => !c.found).length;
+  if (remaining === 0) {
+    setTimeout(() => {
+      spawnConfetti();
+      setTimeout(() => alert('🎉 All eggs found! Check the scoreboard for the winner!'), 500);
+    }, 800);
+  }
+}
+
+// ═══════════════════════════════════════
+// EDIT CARDS
+// ═══════════════════════════════════════
+function renderEditCards() {
+  const grid = document.getElementById('editGrid');
+  let html = '';
+
+  state.cards.forEach((card, i) => {
+    const type = EGG_TYPES[card.color];
+    html += `
+      <div class="edit-card">
+        <div class="edit-card-header">
+          <div class="edit-card-title">
+            <svg width="20" height="24" viewBox="0 0 52 64" fill="none">
+              <ellipse cx="26" cy="36" rx="22" ry="26" fill="${type.color}"/>
+              <ellipse cx="26" cy="30" rx="22" ry="26" fill="${type.color}"/>
+              <ellipse cx="20" cy="22" rx="6" ry="8" fill="white" opacity="0.25" transform="rotate(-15 20 22)"/>
+            </svg>
+            Card #${i + 1} ${card.found ? '✅ Found' : ''}
+          </div>
+          <select class="edit-color-select" onchange="updateCardColor('${card.id}', this.value)">
+            <option value="gold" ${card.color==='gold'?'selected':''}>🥇 Gold (5pt)</option>
+            <option value="pink" ${card.color==='pink'?'selected':''}>💗 Pink (3pt)</option>
+            <option value="blue" ${card.color==='blue'?'selected':''}>💙 Blue (2pt)</option>
+            <option value="green" ${card.color==='green'?'selected':''}>💚 Green (1pt)</option>
+          </select>
+        </div>
+        <textarea class="edit-hint-textarea" placeholder="Enter the hint for where this egg is hidden..." 
+          onblur="updateCardHint('${card.id}', this.value)">${esc(card.hint)}</textarea>
+        <div class="edit-card-actions">
+          <button class="edit-delete-btn" onclick="deleteCard('${card.id}')">🗑 Remove</button>
+        </div>
+      </div>`;
+  });
+
+  html += `<button class="add-card-btn" onclick="addCard()">＋ Add New Card</button>`;
+  grid.innerHTML = html;
+}
+
+function updateCardColor(cid, color) {
+  const card = state.cards.find(c => c.id === cid);
+  if (card) { card.color = color; saveGame(); }
+}
+
+function updateCardHint(cid, hint) {
+  const card = state.cards.find(c => c.id === cid);
+  if (card) { card.hint = hint; saveGame(); }
+}
+
+function deleteCard(cid) {
+  if (!confirm('Remove this card?')) return;
+  state.cards = state.cards.filter(c => c.id !== cid);
+  renderEditCards();
+  renderGameBoard();
+  saveGame();
+}
+
+function addCard() {
+  state.cards.push({
+    id: uid(),
+    color: 'green',
+    hint: '',
+    found: false,
+    foundBy: null,
+    order: state.cards.length,
+  });
+  renderEditCards();
+  renderGameBoard();
+  saveGame();
+}
+
+// ═══════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════
+function confirmReset() {
+  document.getElementById('resetModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('resetModal').classList.remove('active');
+}
+
+function resetGame() {
+  // keep cards & players but reset scores and found status
+  state.players.forEach(p => {
+    p.scores = { gold:0, pink:0, blue:0, green:0 };
+  });
+  state.cards.forEach(c => {
+    c.found = false;
+    c.foundBy = null;
+    c._flipped = false;
+  });
+  closeModal();
+  renderScoreboard();
+  renderGameBoard();
+  saveGame();
+}
+
+// ═══════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════
+function spawnConfetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#FFD700','#69BE28','#FF69B4','#4FC3F7','#FFFFFF','#002244'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.top = '-10px';
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.opacity = '1';
+    const dur = 1.5 + Math.random() * 2;
+    const drift = (Math.random() - 0.5) * 200;
+    el.style.transition = `all ${dur}s ease-out`;
+    container.appendChild(el);
+    requestAnimationFrame(() => {
+      el.style.top = '110%';
+      el.style.transform = `translateX(${drift}px) rotate(${Math.random()*720}deg)`;
+      el.style.opacity = '0';
+    });
+    setTimeout(() => el.remove(), dur * 1000 + 200);
+  }
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+renderScoreboard();
+renderGameBoard();
+</script>
+</body>
+</html>
